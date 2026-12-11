@@ -229,9 +229,7 @@
     return { synchronize, resume: () => { idleUntil = 0; synchronize(); } };
   }
 
-  function initializeGalleryMotion() {
-    const row = document.querySelector('.generation-row');
-    const toggle = document.getElementById('gallery-motion-toggle');
+  function initializeGalleryMotion(row, toggle, itemSelector = 'a[data-full-image]') {
     if (!row || !toggle) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -239,13 +237,13 @@
     let allowReducedMotion = false;
     const enabled = () => !userPaused && (!reducedMotion.matches || allowReducedMotion);
     const controller = initializeLoop(row, {
-      itemSelector: 'a[data-full-image]',
+      itemSelector,
       readyKey: 'galleryMotionReady',
       motionKey: 'galleryMotion',
       playingKey: 'galleryPlaying',
       enabled,
       updateControls: (canLoop) => {
-        toggle.textContent = enabled() ? 'Pause slideshow' : 'Play slideshow';
+        toggle.textContent = `${enabled() ? 'Pause' : 'Play'} ${toggle.dataset.motionLabel || 'slideshow'}`;
         toggle.hidden = !canLoop;
       },
     });
@@ -294,7 +292,8 @@
   }
 
   function initializeMotion() {
-    initializeGalleryMotion();
+    initializeGalleryMotion(document.querySelector('.generation-row'), document.getElementById('gallery-motion-toggle'));
+    initializeGalleryMotion(document.querySelector('.benchmark-row'), document.getElementById('benchmark-motion-toggle'), 'figure.figure');
     initializeVideoMotion();
   }
 
